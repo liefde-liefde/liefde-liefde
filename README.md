@@ -1,4 +1,5 @@
-## Hi there 👋
+## Hi y'all!
+I'm Dexter Teodoso, currently studying Bachelor of Sciene in Information System in Bacolod City college. Aspiring to become a great web developer soon and I'm looking forward to it.
 
 <!--
 **liefde-liefde/liefde-liefde** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
