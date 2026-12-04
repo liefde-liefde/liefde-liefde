@@ -45,10 +45,24 @@ function seed_demo(PDO $pdo): void
     $orgId = $find->fetchColumn();
     $newOrg = false;
     if (!$orgId) {
-        $pdo->prepare('INSERT INTO organizations (org_name, acronym, department, adviser, president, email, contact_no)
-                       VALUES (?,?,?,?,?,?,?)')
-            ->execute(['Demo Student Organization', 'DEMO', 'College of Computer Studies', 'Prof. Maria Santos',
-                       'Juan Dela Cruz', 'demo@bcc.edu.ph', '0917 000 0000']);
+        // Use only the columns that exist in this database (the table changed over time)
+        $have = [];
+        foreach ($pdo->query('SHOW COLUMNS FROM organizations')->fetchAll() as $c) { $have[$c['Field']] = true; }
+        $data = [
+            'org_name'        => 'Demo Student Organization',
+            'acronym'         => 'DEMO',
+            'department'      => 'College of Computer Studies',
+            'adviser'         => 'Prof. Maria Santos',
+            'president'       => 'Juan Dela Cruz',
+            'student_id'      => '2023-00000',
+            'email'           => 'demo@bcc.edu.ph',
+            'contact_no'      => '0917 000 0000',
+            'course_year_sec' => 'BSIS 3-A',
+        ];
+        $data = array_intersect_key($data, $have);
+        $pdo->prepare('INSERT INTO organizations (' . implode(', ', array_keys($data)) . ') VALUES ('
+                      . implode(', ', array_fill(0, count($data), '?')) . ')')
+            ->execute(array_values($data));
         $orgId = (int)$pdo->lastInsertId();
         $newOrg = true;
     }
@@ -56,8 +70,8 @@ function seed_demo(PDO $pdo): void
     // Org user
     $upsert($o, (int)$orgId);
 
-    // Sample requests/returns, only the first time
-    if ($newOrg) {
+    // Sample requests/returns, only the first time (a failure here must not break the demo logins)
+    if ($newOrg) { try {
         $ins = $pdo->prepare("INSERT INTO solicitation_requests
             (control_no, org_id, event_name, purpose, target_amount, datereq, date_needed, status, admin_remarks, approved_by, approved_at)
             VALUES (?,?,?,?,?,?,?,?,?,?,?)");
@@ -79,7 +93,7 @@ function seed_demo(PDO $pdo): void
         $ret->execute([$approvedId, 'Ana Reyes',  '2023-10011', 'yes', date('Y-m-d', strtotime('-3 days')), 2500, 'OR-00101', 'All papers returned.', 'audited']);
         $ret->execute([$approvedId, 'Mark Lopez', '2023-10024', 'yes', date('Y-m-d', strtotime('-2 days')), 1800, 'OR-00102', '', 'pending_audit']);
         $ret->execute([$approvedId, 'Lea Garcia', '2023-10037', 'no',  null,                                 0,    '',         'Papers not yet returned.', 'pending_audit']);
-    }
+    } catch (Throwable $e) { /* sample data is optional */ } }
 }
 
 $demoError = '';
@@ -87,7 +101,7 @@ if (DEMO_MODE) {
     try {
         seed_demo($pdo);
     } catch (Throwable $e) {
-        $demoError = 'Demo setup failed. Make sure the tables from schema.sql exist in database "sol_system_db".';
+        $demoError = 'Demo setup failed: ' . $e->getMessage();
     }
 }
 
