@@ -4,7 +4,7 @@
  */
 
 $pageTitle = 'Dashboard';
-$pageHeader = 'Student Affairs Governance Dashboard';
+$pageHeader = 'Dashboard';
 $pageSubtitle = 'Overview of solicitation requests, returned papers and collected funds.';
 
 require_once __DIR__ . '/../config/auth.php';

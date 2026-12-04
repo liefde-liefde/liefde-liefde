@@ -236,3 +236,28 @@ a,button,.btn{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   .badge{white-space:nowrap}
   .control-pill{font-size:.78rem}
 }
+
+
+/* =====================================================================
+   SLIDE-IN SIDEBAR  (hidden by default; opens from the menu button)
+   ===================================================================== */
+.sidebar{
+  position:fixed;top:0;bottom:0;left:-290px;width:260px;height:100%;
+  z-index:900;transition:left .25s ease,box-shadow .25s ease;box-shadow:none;
+}
+.sidebar.open{left:0;box-shadow:8px 0 28px rgba(0,0,0,.22)}
+.main-wrapper{width:100%}
+
+/* fewer words */
+.page-title p{display:none}          /* page sub-titles */
+.nav-section-title{display:none}     /* "ADMIN GOVERNANCE" style labels */
+
+/* top bar: menu button + log out + title */
+.top-navbar{align-items:center}
+#topActions a:hover{background:#fdecea!important}
+#menuBtn:hover{background:var(--bg-light)!important}
+
+@media(max-width:480px){
+  .logout-label{display:none}
+  #topActions a{padding:0 12px!important}
+}

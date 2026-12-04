@@ -5,7 +5,7 @@
  */
 
 $pageTitle = 'Approved Requests';
-$pageHeader = 'Approved Solicitation Requests';
+$pageHeader = 'Approved';
 $pageSubtitle = 'Manage approved drives, track student returned solicitation letters, and log collected funds.';
 
 require_once __DIR__ . '/../config/auth.php';

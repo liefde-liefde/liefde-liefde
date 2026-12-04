@@ -4,11 +4,11 @@
  */
 
 $pageTitle = 'Org Dashboard';
-$pageHeader = 'Organization Dashboard';
+$pageHeader = 'Dashboard';
 $pageSubtitle = 'Overview of your solicitation drives, status, and fund summaries.';
 
 require_once __DIR__ . '/../config/auth.php';
-require_once __DIR__ . '/../includes/notifications.php';
+require_once __DIR__ . '/../includes/notification_helpers.php';
 require_login('org');
 
 $orgId = current_user()['org_id'];

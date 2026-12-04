@@ -5,11 +5,11 @@
  */
 
 $pageTitle = 'Pending Solicitation Requests';
-$pageHeader = 'Pending Solicitation Requests';
+$pageHeader = 'Pending';
 $pageSubtitle = 'Review incoming student organization solicitation drives and approve or deny.';
 
 require_once __DIR__ . '/../config/auth.php';
-require_once __DIR__ . '/../includes/notifications.php';
+require_once __DIR__ . '/../includes/notification_helpers.php';
 require_login('admin');
 
 // Handle Approval or Denial
@@ -25,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($requestId > 0 && in_array($action, ['approve', 'deny'], true)) {
         if ($action === 'deny' && $adminRemarks === '') {
-            set_flash('danger', 'A reason is required when denying a request.');
+            set_flash('danger', 'Enter a reason to deny.');
         } else {
             $newStatus = ($action === 'approve') ? 'approved' : 'denied';
             $stmt = $pdo->prepare("UPDATE solicitation_requests
@@ -46,9 +46,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($stmt->rowCount() === 0) {
                 set_flash('danger', 'This request was already processed or no longer exists.');
             } elseif ($action === 'approve') {
-                set_flash('success', 'Solicitation request APPROVED. The organization can now list its student solicitors and create their letters.');
+                set_flash('success', 'Request approved.');
             } else {
-                set_flash('danger', 'Solicitation request has been DENIED.');
+                set_flash('danger', 'Request denied.');
             }
         }
     }
@@ -162,7 +162,7 @@ require_once __DIR__ . '/../includes/header.php';
                             <span class="control-pill" id="modalControlNo">SOL-2026-XXXX</span>
                             <span style="margin-left: 10px; font-weight: 700; color: var(--forest-green);" id="modalOrgName">Org Name</span>
                         </div>
-                        <span class="badge badge-pending">Pending Review</span>
+                        <span class="badge badge-pending">Pending</span>
                     </div>
                     <div class="form-row" style="font-size: 0.88rem;">
                         <div class="form-col"><strong>Event:</strong> <span id="modalEventName"></span></div>
@@ -177,26 +177,26 @@ require_once __DIR__ . '/../includes/header.php';
 
                 <div class="form-row">
                     <div class="form-col form-group">
-                        <label class="form-label required">Approved / Decided by</label>
+                        <label class="form-label required">Decided by</label>
                         <input type="text" name="approver_name" id="modalApproverName" class="form-control" value="Dean of Student Affairs" required>
                     </div>
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label">Review Remarks / Conditions</label>
-                    <textarea name="admin_remarks" id="modalAdminRemarks" class="form-control" placeholder="Specify any institutional conditions, approved quota, or reasons for approval/denial..."></textarea>
+                    <label class="form-label">Remarks</label>
+                    <textarea name="admin_remarks" id="modalAdminRemarks" class="form-control" placeholder="Remarks (required to deny)"></textarea>
                 </div>
             </div>
 
             <div class="modal-footer" style="justify-content: space-between;">
                 <button type="button" class="btn btn-outline-danger" onclick="submitDecision('deny')">
-                    <i class="fa-solid fa-ban"></i> Deny Request
+                    <i class="fa-solid fa-ban"></i> Deny
                 </button>
                 
                 <div style="display: flex; gap: 10px;">
                     <button type="button" class="btn btn-outline-primary" onclick="closeModal('reviewModal')">Cancel</button>
                     <button type="button" class="btn btn-primary" onclick="submitDecision('approve')">
-                        <i class="fa-solid fa-check-circle"></i> Approve Request
+                        <i class="fa-solid fa-check-circle"></i> Approve
                     </button>
                 </div>
             </div>
@@ -226,15 +226,15 @@ function submitDecision(action) {
 
     if (action === 'deny') {
         if (!remarks) {
-            alert('Please enter remarks/reason explaining why this solicitation request is being denied.');
+            alert('Enter the reason for denying.');
             document.getElementById('modalAdminRemarks').focus();
             return;
         }
-        if (confirm('Are you sure you want to DENY this solicitation request?')) {
+        if (confirm('Deny this request?')) {
             document.getElementById('reviewForm').submit();
         }
     } else {
-        if (confirm('Approve this solicitation request? The organization will be able to list its student solicitors and create their letters.')) {
+        if (confirm('Approve this request?')) {
             document.getElementById('reviewForm').submit();
         }
     }

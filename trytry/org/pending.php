@@ -1,7 +1,7 @@
 <?php
 /** ORG Portal: My Pending Solicitations */
 $pageTitle = 'Pending Solicitation';
-$pageHeader = 'Pending Solicitation Requests';
+$pageHeader = 'Pending';
 $pageSubtitle = 'Requests that are still awaiting review by the Office of Student Affairs.';
 
 require_once __DIR__ . '/../config/auth.php';

@@ -403,8 +403,8 @@ async function downloadSolicitationDocx(req, stu) {
         nav.setAttribute('data-org-nav', '1');
 
         var items = [
-            ['students.php', 'fa-user-graduate', 'Student Records'],
-            ['returns.php', 'fa-camera', 'Return Records'],
+            ['students.php', 'fa-user-graduate', 'Students'],
+            ['returns.php', 'fa-camera', 'Returns'],
             ['notifications.php', 'fa-bell', 'Notifications']
         ];
         var here = location.pathname.split('/').pop();
@@ -509,7 +509,7 @@ async function downloadSolicitationDocx(req, stu) {
 })();
 
 
-/* ---------- Mobile support: viewport, menu button, drawer backdrop ---------- */
+/* ---------- Slide-in sidebar: menu button (hover on desktop, tap on phones) + log-out beside it ---------- */
 (function () {
     // Make sure phones use the real screen width
     if (!document.querySelector('meta[name="viewport"]')) {
@@ -519,65 +519,113 @@ async function downloadSolicitationDocx(req, stu) {
         document.head.appendChild(m);
     }
 
-    function initMobile() {
-        var side = document.querySelector('.sidebar');
-        if (!side) { return; }
+    // Shorter menu names (only exact matches are changed)
+    var SHORT_NAMES = {
+        'Pending Requests': 'Pending', 'Approved Requests': 'Approved', 'Denied Requests': 'Denied',
+        'Pending Solicitation': 'Pending', 'Approved & DOCX': 'Approved', 'Create Solicitation': 'New Request',
+        'View Funds': 'Funds', 'My Statistics': 'Statistics'
+    };
+    function shortenMenuNames(side) {
+        side.querySelectorAll('.sidebar-nav a').forEach(function (a) {
+            a.childNodes.forEach(function (n) {
+                if (n.nodeType === 3) {
+                    var t = n.nodeValue.trim();
+                    if (SHORT_NAMES[t]) { n.nodeValue = ' ' + SHORT_NAMES[t]; }
+                }
+            });
+        });
+    }
 
-        // Menu (hamburger) button: create one if the page does not have it
-        var btn = document.getElementById('mobileSidebarToggle');
+    function initDrawer() {
+        var side = document.querySelector('.sidebar');
         var bar = document.querySelector('.top-navbar');
-        if (!btn && bar) {
-            btn = document.createElement('button');
-            btn.id = 'mobileSidebarToggle';
-            btn.type = 'button';
-            btn.setAttribute('aria-label', 'Open menu');
-            btn.innerHTML = '<i class="fa-solid fa-bars"></i>';
-            btn.style.cssText = 'display:none; align-items:center; justify-content:center; width:40px; height:40px; border:1px solid var(--border-color); border-radius:8px; background:#fff; color:var(--forest-green); font-size:1.1rem; cursor:pointer; flex-shrink:0;';
-            bar.insertBefore(btn, bar.firstChild);
-            btn.addEventListener('click', function () { side.classList.toggle('open'); });
-        } else if (btn) {
-            // The page already has a menu button: replace it with a clean copy so older handlers
-            // (which may toggle twice) are gone, then use one handler only.
-            var fresh = btn.cloneNode(true);
-            fresh.removeAttribute('onclick');
-            btn.parentNode.replaceChild(fresh, btn);
-            btn = fresh;
-            btn.addEventListener('click', function (e) { e.preventDefault(); side.classList.toggle('open'); });
+        if (!side || !bar || document.getElementById('menuBtn')) { return; }
+
+        shortenMenuNames(side);
+
+        // The old menu button (if the page has one) is replaced by the new one
+        var old = document.getElementById('mobileSidebarToggle');
+        if (old) { old.style.setProperty('display', 'none', 'important'); }
+
+        var canHover = !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
+        var closeTimer = null;
+        function openMenu() { clearTimeout(closeTimer); side.classList.add('open'); }
+        function closeMenu() { clearTimeout(closeTimer); side.classList.remove('open'); }
+        function closeSoon() { clearTimeout(closeTimer); closeTimer = setTimeout(closeMenu, 250); }
+
+        // --- Menu button + Log out, side by side at the top left ---
+        var menuBtn = document.createElement('button');
+        menuBtn.id = 'menuBtn';
+        menuBtn.type = 'button';
+        menuBtn.title = 'Menu';
+        menuBtn.setAttribute('aria-label', 'Menu');
+        menuBtn.innerHTML = '<i class="fa-solid fa-bars"></i>';
+        menuBtn.style.cssText = 'display:inline-flex; align-items:center; justify-content:center; width:42px; height:42px; border:1px solid var(--border-color); border-radius:8px; background:#fff; color:var(--forest-green); font-size:1.15rem; cursor:pointer; flex-shrink:0;';
+
+        var actions = document.createElement('div');
+        actions.id = 'topActions';
+        actions.style.cssText = 'display:flex; align-items:center; gap:8px; flex-shrink:0;';
+        actions.appendChild(menuBtn);
+
+        // Move the existing Log out link from the sidebar to the top bar (keeps its address and behaviour)
+        var logout = side.querySelector('a[href*="logout"]');
+        if (logout) {
+            logout.innerHTML = '<i class="fa-solid fa-right-from-bracket"></i><span class="logout-label">Log out</span>';
+            logout.title = 'Log out';
+            logout.style.cssText = 'display:inline-flex; align-items:center; gap:7px; height:42px; padding:0 14px; border:1px solid #f1c4bf; border-radius:8px; background:#fff; color:#c0392b; font-weight:700; font-size:.85rem; text-decoration:none; flex-shrink:0; margin:0;';
+            actions.appendChild(logout);
+            var foot = side.querySelector('.sidebar-footer');
+            if (foot && !foot.querySelector('a')) { foot.style.display = 'none'; }
         }
 
-        // --- Ways to CLOSE the menu (the open menu covers the menu button) ---
-        function isMobile() { return window.innerWidth <= 860; }
-        function closeMenu() { side.classList.remove('open'); }
+        // Left side of the top bar: [Menu][Log out] then the page title
+        var left = document.createElement('div');
+        left.style.cssText = 'display:flex; align-items:center; gap:14px; min-width:0; flex-wrap:wrap;';
+        left.appendChild(actions);
+        var title = bar.querySelector('.page-title');
+        if (title) { left.appendChild(title); }
+        bar.insertBefore(left, bar.firstChild);
 
-        // 1) Dark backdrop behind the open menu: tap it to close (styled inline so it never depends on the CSS file)
+        // --- Opening ---
+        if (canHover) {
+            // Desktop: moving the mouse onto the menu button slides the sidebar in
+            menuBtn.addEventListener('mouseenter', openMenu);
+            menuBtn.addEventListener('mouseleave', closeSoon);
+            side.addEventListener('mouseenter', function () { clearTimeout(closeTimer); });
+            side.addEventListener('mouseleave', closeSoon);
+            menuBtn.addEventListener('click', openMenu);
+        } else {
+            // Phone / tablet: tap to open or close
+            menuBtn.addEventListener('click', function () { side.classList.toggle('open'); });
+        }
+        menuBtn.addEventListener('focus', function () { if (canHover) { openMenu(); } });
+
+        // --- Closing on touch screens (the open menu covers the button) ---
         var backdrop = document.createElement('div');
-        backdrop.className = 'sidebar-backdrop';
         backdrop.style.cssText = 'display:none; position:fixed; top:0; right:0; bottom:0; left:0; background:rgba(5,40,5,.5); z-index:850;';
         document.body.appendChild(backdrop);
         backdrop.addEventListener('click', closeMenu);
 
-        // Close (X) button in the upper right corner of the menu itself
-        var floatX = document.createElement('button');
-        floatX.type = 'button';
-        floatX.setAttribute('aria-label', 'Close menu');
-        floatX.innerHTML = '<i class="fa-solid fa-xmark"></i>';
-        floatX.style.cssText = 'display:none; align-items:center; justify-content:center; position:absolute; top:10px; right:10px; width:36px; height:36px; border-radius:50%; border:none; background:var(--bg-light); color:var(--forest-green); font-size:1.1rem; z-index:5; cursor:pointer;';
-        side.appendChild(floatX);
-        floatX.addEventListener('click', closeMenu);
+        var closeX = document.createElement('button');
+        closeX.type = 'button';
+        closeX.setAttribute('aria-label', 'Close');
+        closeX.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+        closeX.style.cssText = 'display:none; align-items:center; justify-content:center; position:absolute; top:10px; right:10px; width:36px; height:36px; border-radius:50%; border:none; background:var(--bg-light); color:var(--forest-green); font-size:1.1rem; z-index:5; cursor:pointer;';
+        side.appendChild(closeX);
+        closeX.addEventListener('click', closeMenu);
 
         function sync() {
-            var open = side.classList.contains('open') && isMobile();
-            backdrop.style.display = open ? 'block' : 'none';
-            floatX.style.display = open ? 'flex' : 'none';
+            var show = side.classList.contains('open') && !canHover;
+            backdrop.style.display = show ? 'block' : 'none';
+            closeX.style.display = show ? 'flex' : 'none';
         }
         new MutationObserver(sync).observe(side, { attributes: true, attributeFilter: ['class'] });
-        window.addEventListener('resize', function () { if (!isMobile()) { closeMenu(); } sync(); });
         sync();
 
-        // 3) Escape key, tapping a menu link, or swiping the menu to the left
+        // Esc, tapping a menu link, or swiping the menu left also close it
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeMenu(); } });
         side.addEventListener('click', function (e) {
-            if (e.target.closest && e.target.closest('a') && isMobile()) { closeMenu(); }
+            if (e.target.closest && e.target.closest('a')) { closeMenu(); }
         });
         var startX = null;
         side.addEventListener('touchstart', function (e) { startX = e.touches[0].clientX; }, { passive: true });
@@ -587,7 +635,7 @@ async function downloadSolicitationDocx(req, stu) {
         }, { passive: true });
     }
 
-    if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', initMobile); } else { initMobile(); }
+    if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', initDrawer); } else { initDrawer(); }
 })();
 
 

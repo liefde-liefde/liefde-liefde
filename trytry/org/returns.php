@@ -1,7 +1,7 @@
 <?php
 /** ORG Portal: Return records of all students (with photo proof) */
 $pageTitle = 'Return Records';
-$pageHeader = 'Return Records';
+$pageHeader = 'Returns';
 $pageSubtitle = 'Returned solicitation letters and money of your listed students, with photo proof.';
 
 require_once __DIR__ . '/../config/auth.php';

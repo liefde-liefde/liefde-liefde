@@ -5,19 +5,24 @@ $pageHeader = 'Notifications';
 $pageSubtitle = 'Updates from the Office of Student Affairs about your solicitation requests.';
 
 require_once __DIR__ . '/../config/auth.php';
-require_once __DIR__ . '/../includes/notifications.php';
+require_once __DIR__ . '/../includes/notification_helpers.php';
 require_login('org');
 $orgId = (int) current_user()['org_id'];
 if (!$orgId) { session_destroy(); header('Location: ../login.php'); exit; }
 
-ensure_notifications_table($pdo);
+$rows = [];
+try {
+    ensure_notifications_table($pdo);
 
-$stmt = $pdo->prepare("SELECT * FROM notifications WHERE org_id = ? ORDER BY id DESC LIMIT 100");
-$stmt->execute([$orgId]);
-$rows = $stmt->fetchAll();
+    $stmt = $pdo->prepare("SELECT * FROM notifications WHERE org_id = ? ORDER BY id DESC LIMIT 100");
+    $stmt->execute([$orgId]);
+    $rows = $stmt->fetchAll();
 
-// Opening this page marks everything as read (rows above still remember which ones were new).
-$pdo->prepare("UPDATE notifications SET is_read = 1 WHERE org_id = ? AND is_read = 0")->execute([$orgId]);
+    // Opening this page marks everything as read (rows above still remember which ones were new).
+    $pdo->prepare("UPDATE notifications SET is_read = 1 WHERE org_id = ? AND is_read = 0")->execute([$orgId]);
+} catch (Throwable $e) {
+    set_flash('danger', 'Notifications are unavailable right now: ' . $e->getMessage());
+}
 
 require_once __DIR__ . '/../includes/header.php';
 ?>

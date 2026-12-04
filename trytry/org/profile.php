@@ -1,7 +1,7 @@
 <?php
 /** ORG Portal: Organization Profile + Members management */
 $pageTitle = 'Org Profile';
-$pageHeader = 'Organization Profile';
+$pageHeader = 'Profile';
 $pageSubtitle = 'Your organization details, password and member list.';
 
 require_once __DIR__ . '/../config/auth.php';
@@ -52,7 +52,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($action === 'update_profile') {
         $chairman = trim($_POST['chairman'] ?? '');
-        $student_id = trim($_POST['student_id'] ?? '');
         $course   = trim($_POST['course_year_sec'] ?? '');
         $email    = trim($_POST['email'] ?? '');
         $contact  = trim($_POST['contact_no'] ?? '');
@@ -62,8 +61,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL) || $contact === '') {
             set_flash('danger', 'Enter a valid Gmail address and contact number.');
         } else {
-            $pdo->prepare("UPDATE organizations SET president = ?, student_id =?, course_year_sec = ?, email = ?, contact_no = ? WHERE id = ?")
-                ->execute([$chairman, $student_id, $course, $email, $contact, $orgId]);
+            $pdo->prepare("UPDATE organizations SET president = ?, course_year_sec = ?, email = ?, contact_no = ? WHERE id = ?")
+                ->execute([$chairman, $course, $email, $contact, $orgId]);
             set_flash('success', 'Profile details updated.');
         }
 
@@ -198,7 +197,7 @@ require_once __DIR__ . '/../includes/header.php';
                     <?php endif; ?>
                     <div style="flex:1; min-width:200px;">
                         <input type="file" id="orgLogoInput" name="logo" class="form-control" accept="image/png,image/jpeg" required>
-                        <div class="form-hint">PNG or JPG, up to 2 MB. Appears on your solicitation letters.</div>
+                        <div class="form-hint">PNG or JPG, 2 MB max.</div>
                     </div>
                     <button class="btn btn-primary" type="submit"><i class="fa-solid fa-upload"></i> Upload Logo</button>
                 </div>
@@ -213,11 +212,6 @@ require_once __DIR__ . '/../includes/header.php';
                 <div class="form-group">
                     <label class="form-label required">Chairman Name</label>
                     <input type="text" name="chairman" class="form-control" required maxlength="120" value="<?= htmlspecialchars($org['president']) ?>" placeholder="Full name of the chairman">
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label required">Student ID</label>
-                    <input type="text" name="student_id" class="form-control" required maxlength="50" value="<?= htmlspecialchars($org['student_id']) ?>" placeholder="e.g. 22-1475">
                 </div>
 
                 <div class="form-group">

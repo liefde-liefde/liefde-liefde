@@ -1,7 +1,7 @@
 <?php
 /** ORG Portal: Create Solicitation Request */
 $pageTitle = 'Create Solicitation';
-$pageHeader = 'Create Solicitation Request';
+$pageHeader = 'New Request';
 $pageSubtitle = 'Submit a solicitation drive for review by the Office of Student Affairs.';
 
 require_once __DIR__ . '/../config/auth.php';
@@ -36,7 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $pdo->prepare("UPDATE solicitation_requests SET control_no = ? WHERE id = ?")
                 ->execute([sprintf('SOL-%s-%04d', date('Y'), $newId), $newId]);
             $pdo->commit();
-            set_flash('success', 'Solicitation request submitted. It is now awaiting review.');
+            set_flash('success', 'Request submitted.');
             header('Location: pending.php');
             exit;
         } catch (PDOException $e) {
@@ -63,7 +63,7 @@ require_once __DIR__ . '/../includes/header.php';
             </div>
             <div class="form-group">
                 <label class="form-label required" for="purpose">Purpose / Description</label>
-                <textarea id="purpose" name="purpose" class="form-control" rows="4" required placeholder="Objectives and how the funds will be used"><?= htmlspecialchars($old['purpose']) ?></textarea>
+                <textarea id="purpose" name="purpose" class="form-control" rows="4" required placeholder="What is it for?"><?= htmlspecialchars($old['purpose']) ?></textarea>
             </div>
             <div class="form-row">
                 <div class="form-col form-group">

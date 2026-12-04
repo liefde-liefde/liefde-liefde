@@ -1,7 +1,7 @@
 <?php
 /** ORG Portal: Statistics */
 $pageTitle = 'Statistics';
-$pageHeader = 'My Organization Statistics';
+$pageHeader = 'Statistics';
 $pageSubtitle = 'Request outcomes, returned papers and funds collected for your drives.';
 
 require_once __DIR__ . '/../config/auth.php';

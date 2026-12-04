@@ -6,7 +6,7 @@
  */
 
 $pageTitle = 'Statistics';
-$pageHeader = 'Governance Statistics & Analytics';
+$pageHeader = 'Statistics';
 $pageSubtitle = 'Data insights on solicitation drives, org performance, return compliance, and fund collection outcomes.';
 
 require_once __DIR__ . '/../config/auth.php';

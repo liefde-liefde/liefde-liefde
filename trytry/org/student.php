@@ -1,7 +1,7 @@
 <?php
 /** ORG Portal: Page of one student solicitor (letter + return record with photo proof) */
 $pageTitle = 'Student Page';
-$pageHeader = 'Student Solicitor';
+$pageHeader = 'Student';
 $pageSubtitle = 'Create the student\'s solicitation letter and record the return of the letter and money.';
 
 require_once __DIR__ . '/../config/auth.php';
@@ -36,7 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'recor
     $back = 'student.php?id=' . (int)$stu['id'];
 
     if ($stu['audit_status'] === 'audited') {
-        set_flash('danger', 'This record is already audited and can no longer be changed.');
+        set_flash('danger', 'Audited. Editing is locked.');
         header('Location: ' . $back); exit;
     }
 
@@ -46,7 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'recor
     $d = DateTime::createFromFormat('Y-m-d', $dateRet);
 
     if (!$d || $d->format('Y-m-d') !== $dateRet) {
-        set_flash('danger', 'Please choose the date the letter and money were returned.');
+        set_flash('danger', 'Choose the return date.');
         header('Location: ' . $back); exit;
     }
     if ($dateRet > date('Y-m-d')) {
@@ -61,7 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'recor
         header('Location: ' . $back); exit;
     }
     if ($newPhoto === null && empty($stu['proof_photo'])) {
-        set_flash('danger', 'A photo of the student with the letter and the money is required as proof of return.');
+        set_flash('danger', 'Photo proof is required.');
         header('Location: ' . $back); exit;
     }
 
@@ -90,7 +90,7 @@ require_once __DIR__ . '/../includes/header.php';
 ?>
 
 <div style="margin-bottom:16px;">
-    <a href="students.php?request=<?= (int)$stu['request_id'] ?>" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-arrow-left"></i> Back to students</a>
+    <a href="students.php?request=<?= (int)$stu['request_id'] ?>" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-arrow-left"></i> Back</a>
 </div>
 
 <div class="two-col" style="margin-bottom:24px;">
@@ -131,10 +131,10 @@ require_once __DIR__ . '/../includes/header.php';
 
 <!-- Return record -->
 <div class="card" style="max-width:900px;">
-    <div class="card-header"><div class="card-title"><i class="fa-solid fa-camera" style="color:var(--lemon-lime);"></i> Return Record &amp; Photo Proof</div></div>
+    <div class="card-header"><div class="card-title"><i class="fa-solid fa-camera" style="color:var(--lemon-lime);"></i> Return &amp; Photo</div></div>
     <div class="card-body">
         <?php if ($locked): ?>
-            <div class="alert alert-info"><i class="fa-solid fa-lock"></i><div>This record has been audited by the Office of Student Affairs and can no longer be edited.</div></div>
+            <div class="alert alert-info"><i class="fa-solid fa-lock"></i><div>Audited. Editing is locked.</div></div>
         <?php endif; ?>
 
         <?php if ($proofUrl): ?>
@@ -170,10 +170,10 @@ require_once __DIR__ . '/../includes/header.php';
             <div class="form-group">
                 <label class="form-label <?= $proofUrl ? '' : 'required' ?>" for="proof_photo">Photo of the student with the letter and the money</label>
                 <input type="file" id="proof_photo" name="proof_photo" class="form-control" accept="image/png,image/jpeg" <?= ($proofUrl || $locked) ? '' : 'required' ?> <?= $locked ? 'disabled' : '' ?>>
-                <div class="form-hint">PNG or JPG, up to 4 MB. <?= $proofUrl ? 'Choose a new photo only if you want to replace the current one.' : 'The student, the returned letter and the money should be visible.' ?></div>
+                <div class="form-hint">PNG or JPG, up to 4 MB. <?= $proofUrl ? 'Choose a new photo to replace it.' : 'Show the student, letter and money.' ?></div>
             </div>
             <?php if (!$locked): ?>
-            <div style="text-align:right;"><button type="submit" class="btn btn-primary"><i class="fa-solid fa-save"></i> <?= $returned ? 'Update Return Record' : 'Save Return Record' ?></button></div>
+            <div style="text-align:right;"><button type="submit" class="btn btn-primary"><i class="fa-solid fa-save"></i> <?= $returned ? 'Update' : 'Save' ?></button></div>
             <?php endif; ?>
         </form>
     </div>

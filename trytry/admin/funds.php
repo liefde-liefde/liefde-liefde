@@ -5,7 +5,7 @@
  */
 
 $pageTitle = 'Funds Audit';
-$pageHeader = 'Organization Funds Audit';
+$pageHeader = 'Funds Audit';
 $pageSubtitle = 'Audit collected funds per organization — review returned solicitation papers, amounts collected, and formal audit records.';
 
 require_once __DIR__ . '/../config/auth.php';

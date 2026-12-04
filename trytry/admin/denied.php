@@ -5,7 +5,7 @@
  */
 
 $pageTitle = 'Denied Requests';
-$pageHeader = 'Denied Solicitation Requests';
+$pageHeader = 'Denied';
 $pageSubtitle = 'Review all rejected solicitation requests and their denial reasons.';
 
 require_once __DIR__ . '/../config/auth.php';

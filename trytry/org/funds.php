@@ -1,7 +1,7 @@
 <?php
 /** ORG Portal: View Funds (read-only) */
 $pageTitle = 'View Funds';
-$pageHeader = 'Funds Collected';
+$pageHeader = 'Funds';
 $pageSubtitle = 'Returned solicitation papers, amounts collected and audit results for your organization.';
 
 require_once __DIR__ . '/../config/auth.php';

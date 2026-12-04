@@ -5,7 +5,7 @@
  */
 
 $pageTitle = 'Organizations';
-$pageHeader = 'Organization Management';
+$pageHeader = 'Organizations';
 $pageSubtitle = 'View, add, and manage registered student organizations in the system.';
 
 require_once __DIR__ . '/../config/auth.php';
